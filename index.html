@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CR PARAGUAYPE - Control de Guerra (#LGVYU8PV)</title>
+  <meta name="google-site-verification" content="wqMGW3dX0Ld2ccguglPF7Q7qPv-67P-NQWT7GZFcfxw" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 45%, #050a18 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fuegos artificiales sutiles de fondo (Año Nuevo) */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 4px;
+      color: #fde047;
+      font-size: 1.6rem;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.35);
+    }
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .day-banner {
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      backdrop-filter: blur(6px);
+    }
+    .day-war {
+      background: rgba(234, 179, 8, 0.22);
+      border: 1px solid #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
+    }
+    .day-train {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid #38bdf8;
+      color: #bae6fd;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      backdrop-filter: blur(4px);
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    button.whatsapp {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border-color: rgba(134, 239, 172, 0.4);
+    }
+    button.secondary {
+      background: rgba(30, 41, 59, 0.82);
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    button.secondary.active-blue {
+      background: #0284c7; color: #fff; border-color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+    }
+    button.secondary.active-red {
+      background: #dc2626; color: #fff; border-color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+    }
+    button.secondary.active-yellow {
+      background: #ca8a04; color: #fff; border-color: #fde047;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.7);
+    }
+    button.secondary.active-green {
+      background: #16a34a; color: #fff; border-color: #86efac;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
+    }
+    button.secondary.active-gray {
+      background: #475569; color: #fff; border-color: #94a3b8;
+      box-shadow: 0 0 12px rgba(148, 163, 184, 0.65);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) {
+      .cards { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      padding: 13px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
+    }
+    .card h3 { margin: 0; font-size: 0.72rem; color: #cbd5e1; text-transform: uppercase; }
+    .card p { margin: 6px 0 0; font-size: 1.35rem; font-weight: 700; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: rgba(15, 23, 42, 0.84);
+      border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      min-height: 200px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(51, 65, 85, 0.8); font-size: 0.9rem; }
+    th { background: rgba(9, 15, 32, 0.95); color: #fde047; font-size: 0.78rem; text-transform: uppercase; position: relative; }
+
+    /* Botón de filtro tipo Excel en encabezados */
+    .excel-th {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .excel-th:hover {
+      background: rgba(30, 58, 138, 0.85);
+    }
+    .excel-th .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .excel-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+    .excel-th.has-filter .excel-icon,
+    .excel-th.has-sort .excel-icon {
+      background: rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+    }
+    .excel-th.has-filter .excel-icon {
+      background: rgba(250, 204, 21, 0.25);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    /* Popup de filtro tipo Excel */
+    .excel-menu {
+      position: fixed;
+      z-index: 2000;
+      background: #0f1c38;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 215px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      color: #f8fafc;
+      font-size: 0.86rem;
+    }
+    .excel-menu.hidden { display: none; }
+    .excel-menu-title {
+      font-weight: 700;
+      color: #fde047;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .excel-menu-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 0 4px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .excel-sort-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .excel-sort-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .excel-sort-btn.active {
+      background: rgba(2, 132, 199, 0.35);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .excel-divider {
+      height: 1px;
+      background: #334155;
+      margin: 8px 0;
+    }
+    .excel-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .excel-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .excel-check-item:hover { background: rgba(56, 189, 248, 0.12); }
+    .excel-check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+    .excel-menu-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .excel-menu-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.left-clan { opacity: 0.58; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: rgba(56, 189, 248, 0.12); }
+
+    tr.top1-row { background: rgba(250, 204, 21, 0.11); }
+    tr.top1-row:hover { background: rgba(250, 204, 21, 0.18); }
+    .crown-name {
+      position: relative;
+      display: inline-block;
+      padding-top: 12px;
+      color: #fde047;
+    }
+    .crown-icon {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
+    }
+
+    /* Rango y guerras debajo del nombre */
+    .player-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .player-role {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .role-leader { color: #fde047; }
+    .role-coleader { color: #38bdf8; }
+    .role-elder { color: #c084fc; }
+    .role-member { color: #94a3b8; }
+    .player-wars {
+      color: #cbd5e1;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .name-left { text-decoration: line-through; color: #94a3b8; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .ok { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .warn { background: rgba(234, 179, 8, 0.22); color: #facc15; }
+    .bad { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .info { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+    .out { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #475569; }
+    .text-ok { color: #4ade80; font-weight: 700; }
+    .text-warn { color: #facc15; font-weight: 700; }
+    .text-bad { color: #f87171; font-weight: 700; }
+    .text-muted { color: #94a3b8; font-weight: 700; }
+    .dot {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 0.88rem;
+    }
+    .hidden { display: none; }
+
+    /* Modal ficha individual */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      background: #102040;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 1.25rem; color: #fde047; }
+    .modal-close {
+      background: #334155;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .modal-stat {
+      background: rgba(9, 21, 43, 0.8);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .modal-stat h4 {
+      margin: 0;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .modal-stat p {
+      margin: 5px 0 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .modal-wars {
+      background: rgba(9, 21, 43, 0.8);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .modal-war-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .modal-war-row:last-child { border-bottom: none; }
+    .tap-hint {
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    .footer-signature {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(250, 204, 21, 0.22);
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+    .footer-signature strong { color: #fde047; }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="container">
+    <h1 id="clanName">Cargando clan...</h1>
+    <div class="subtitle" id="statusText">Actualizando datos de guerra, miembros e historial</div>
+    <div id="dayBanner" class="day-banner day-train">Verificando día de guerra...</div>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="tabs">
+      <button id="tabActual" class="tab-btn active" onclick="cambiarVista('actual')">⚔️ Guerra Actual</button>
+      <button id="tabControl" class="tab-btn" onclick="cambiarVista('control')">🚨 Control Mínimo (3 Sem.)</button>
+      <button id="tabHistorial" class="tab-btn" onclick="cambiarVista('historial')">🏆 Acumulado Pasadas</button>
+    </div>
+
+    <!-- VISTA 1: GUERRA ACTUAL -->
+    <div id="vistaActual">
+      <div class="controls">
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button class="whatsapp" onclick="copiarWhatsApp()">📋 Copiar lista actual</button>
+        <button class="secondary" onclick="limpiarFiltrosActual()">🧹 Limpiar filtros</button>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>Puntos Clan</h3><p id="totalFame">-</p></div>
+        <div class="card"><h3>Cumplieron (4/4)</h3><p id="countOk" style="color:#4ade80">-</p></div>
+        <div class="card"><h3>Pendientes (Ataq.)</h3><p id="countPending" style="color:#facc15">-</p></div>
+        <div class="card"><h3>Mínimo</h3><p id="minLabel">2,000</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="thName" class="excel-th" onclick="abrirMenuExcel(event, 'name')">
+                <span class="th-inner">Jugador <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thClan" class="excel-th has-filter" onclick="abrirMenuExcel(event, 'clan')">
+                <span class="th-inner">En Clan <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thAtk" class="excel-th" onclick="abrirMenuExcel(event, 'atk')">
+                <span class="th-inner">Ataques Hoy <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thPts" class="excel-th has-sort" onclick="abrirMenuExcel(event, 'pts')">
+                <span class="th-inner">Puntos <span class="excel-icon">▼</span></span>
+              </th>
+              <th id="thEstado" class="excel-th" onclick="abrirMenuExcel(event, 'estado')">
+                <span class="th-inner">Estado <span class="excel-icon">▾</span></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6" style="text-align:center;">Cargando jugadores...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tap-hint">Toca cualquier encabezado (▾) para ordenar o filtrar tipo Excel · Toca un jugador para ver su ficha</div>
+    </div>
+
+    <!-- VISTA 2: CONTROL DE MÍNIMO (ÚLTIMAS 3 GUERRAS) -->
+    <div id="vistaControl" class="hidden">
+      <div class="controls">
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button id="btnCopyControl" class="whatsapp" onclick="copiarControlWhatsApp()">📋 Copiar rojo (3/3)</button>
+      </div>
+      <div class="controls">
+        <button id="btnCtrlTodos" class="secondary active-blue" onclick="toggleFiltroControl('todos')">Todos</button>
+        <button id="btnCtrlRojo" class="secondary" onclick="toggleFiltroControl('rojo')">Solo Rojo (3/3)</button>
+        <button id="btnCtrlAmarillo" class="secondary" onclick="toggleFiltroControl('amarillo')">Amarillo (1-2)</button>
+        <button id="btnCtrlVerde" class="secondary" onclick="toggleFiltroControl('verde')">Verde (0)</button>
+        <button id="btnCtrlSinDatos" class="secondary" onclick="toggleFiltroControl('sindatos')">Sin datos</button>
+      </div>
+      <div class="controls">
+        <div class="select-wrap">
+          <label><input type="checkbox" id="onlyMembersControl" onchange="procesarControl3Guerras()" checked /> Solo miembros actuales</label>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>🔴 3 Faltas (Rojo)</h3><p id="ctrlRed" style="color:#f87171">-</p></div>
+        <div class="card"><h3>🟡 1-2 Faltas (Amarillo)</h3><p id="ctrlYellow" style="color:#facc15">-</p></div>
+        <div class="card"><h3>🟢 Cumplieron (Verde)</h3><p id="ctrlGreen" style="color:#4ade80">-</p></div>
+        <div class="card"><h3>❔ Sin datos (&lt;3)</h3><p id="ctrlNoData" style="color:#94a3b8">-</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>En Clan</th>
+              <th>Faltas (&lt;2000)</th>
+              <th>Últimas 3 Guerras (Reciente → Vieja)</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="ctrlTableBody">
+            <tr><td colspan="5" style="text-align:center;">Cargando control de 3 guerras...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
+    </div>
+
+    <!-- VISTA 3: ACUMULADO DE GUERRAS PASADAS -->
+    <div id="vistaHistorial" class="hidden">
+      <div class="controls">
+        <div class="select-wrap">
+          <label for="limitWars">Ver últimas:</label>
+          <select id="limitWars" onchange="renderHistorial()">
+            <option value="1">1 guerra</option>
+            <option value="2">2 guerras</option>
+            <option value="3" selected>3 guerras</option>
+            <option value="4">4 guerras</option>
+            <option value="5">5 guerras</option>
+            <option value="99">Todas (máx. 10)</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label><input type="checkbox" id="onlyMembersHist" onchange="renderHistorial()" checked /> Solo miembros actuales</label>
+        </div>
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button class="whatsapp" onclick="copiarResumenHistorial()">📋 Copiar rendimiento</button>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>Guerras Analizadas</h3><p id="histWars">-</p></div>
+        <div class="card"><h3>Mínimo x Guerra</h3><p>2,000</p></div>
+        <div class="card"><h3>Líder del Período</h3><p id="histTop" style="font-size:1rem; color:#4ade80">-</p></div>
+        <div class="card"><h3>Jugadores</h3><p id="histPlayers">-</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>En Clan</th>
+              <th>Guerras</th>
+              <th>Puntos Acum.</th>
+              <th>Promedio</th>
+              <th>Cumplió (≥2000)</th>
+            </tr>
+          </thead>
+          <tbody id="histTableBody">
+            <tr><td colspan="7" style="text-align:center;">Cargando historial...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
+    </div>
+
+    <footer class="footer-signature">
+      ✨ Página creada por <strong>Caimán Nocturno</strong> · ¡Feliz 2027! 🎆
+    </footer>
+  </div>
+
+  <!-- MENÚ DESPLEGABLE TIPO EXCEL -->
+  <div id="excelMenu" class="excel-menu hidden" onclick="event.stopPropagation()"></div>
+
+  <!-- MODAL FICHA INDIVIDUAL -->
+  <div id="playerModal" class="modal-backdrop hidden" onclick="if (event.target === this) cerrarModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="mName">Jugador</h2>
+          <div id="mRole" class="player-role" style="margin-top:2px;"></div>
+          <div id="mClanStatus" style="margin-top:6px;"></div>
+        </div>
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-stat">
+          <h4>Estado (3 Sem.)</h4>
+          <p id="mStateBadge" style="font-size:0.95rem;">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Faltas (3 Sem.)</h4>
+          <p id="mFaltas">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Promedio (3 Sem.)</h4>
+          <p id="mPromedio">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Cumplimiento</h4>
+          <p id="mPct">-</p>
+        </div>
+      </div>
+
+      <div class="modal-wars" id="mWarsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const CLAN_TAG = "#LGVYU8PV";
+    const API_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiIsImtpZCI6IjI4YTMxOGY3LTAwMDAtYTFlYi03ZmExLTJjNzQzM2M2Y2NhNSJ9.eyJpc3MiOiJzdXBlcmNlbGwiLCJhdWQiOiJzdXBlcmNlbGw6Z2FtZWFwaSIsImp0aSI6IjUzNWM5NWVhLTAyZjctNDI2MC05OWVmLTEyMGUxMjg2YTFlMiIsImlhdCI6MTc5Nzg4MjMyNSwic3ViIjoiZGV2ZWxvcGVyLzc0ZWUzMThjLWZlNWMtNDhhOC1iNDgwLTNiMGNmOTVlYzAxMCIsInNjb3BlcyI6WyJyb3lhbGUiXSwibGltaXRzIjpbeyJ0aWVyIjoiZGV2ZWxvcGVyL3NpbHZlciIsInR5cGUiOiJ0aHJvdHRsaW5nIn0seyJjaWRycyI6WyI0NS43OS4yMTguNzkiXSwidHlwZSI6ImNsaWVudCJ9XX0.Kn56q-DJRnpoLRq89Ssyawn41qbzsh-iHkhBSqcTRV9V4Gm-p0i3ahXp3jQro4tQqBAAvj_LRhoh3luFUuMuZQ";
+    const MINIMO_PUNTOS = 2000;
+
+    let jugadoresGlobal = [];
+    let listaActualRenderizada = [];
+    let top1ActualTag = null;
+    let guerrasLogRaw = [];
+    let historialGlobal = [];
+    let controlGlobal = [];
+    let miembrosActualesSet = new Set();
+    let rolesMiembrosMap = {};
+    let guerrasHistorialMap = {};
+    let totalGuerrasLog = 0;
+    let guerrasAnalizadasCount = 0;
+    let nombreClanGlobal = "CR PARAGUAYPE";
+    let esDiaGuerraGlobal = false;
+
+    // Estado de orden y filtros tipo Excel para Guerra Actual
+    let sortColActual = 'pts';
+    let sortDirActual = 'desc';
+    let filtroClan = new Set(['en_clan']);
+    let filtroAtaques = new Set([0, 1, 2, 3, 4]);
+    let filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+    let menuColAbierta = null;
+
+    let filtrosControl = new Set();
+
+    // Limpia adornos y símbolos Unicode raros en TODA la página y WhatsApp
+    function limpiarNombre(nombre) {
+      const limpio = String(nombre || "")
+        .replace(/[^\p{L}\p{N}\s._-]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return limpio || String(nombre || "").trim();
+    }
+
+    function obtenerInfoRango(tagUp) {
+      const rawRole = rolesMiembrosMap[tagUp];
+      if (rawRole === "leader") return { label: "Líder", cls: "role-leader" };
+      if (rawRole === "coLeader") return { label: "Colíder", cls: "role-coleader" };
+      if (rawRole === "elder") return { label: "Veterano", cls: "role-elder" };
+      if (rawRole === "member") return { label: "Miembro", cls: "role-member" };
+      return null;
+    }
+
+    function obtenerTextoGuerras(tagUp) {
+      if (totalGuerrasLog === 0) return "";
+      const count = guerrasHistorialMap[tagUp] || 0;
+      if (count === 0) return "Nuevo";
+      if (count >= totalGuerrasLog && totalGuerrasLog >= 10) return `${count}+ guerras`;
+      return count === 1 ? "1 guerra" : `${count} guerras`;
+    }
+
+    function renderRangoHtml(tagUp) {
+      const info = obtenerInfoRango(tagUp);
+      const guerrasTxt = obtenerTextoGuerras(tagUp);
+      if (!info && !guerrasTxt) return "";
+      if (info && guerrasTxt) {
+        return `<span class="player-role ${info.cls}">${info.label} <span class="player-wars">· ${guerrasTxt}</span></span>`;
+      }
+      if (info) {
+        return `<span class="player-role ${info.cls}">${info.label}</span>`;
+      }
+      return `<span class="player-role player-wars">${guerrasTxt}</span>`;
+    }
+
+    // Fuegos artificiales sutiles de Año Nuevo
+    function iniciarFuegosArtificiales() {
+      const canvas = document.getElementById("fireworksCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h;
+      const particulas = [];
+      const colores = ["#fde047", "#facc15", "#fef08a", "#38bdf8", "#f472b6", "#c084fc", "#ffffff"];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function lanzarExplosion() {
+        const x = Math.random() * w * 0.8 + w * 0.1;
+        const y = Math.random() * h * 0.45 + h * 0.08;
+        const color = colores[Math.floor(Math.random() * colores.length)];
+        const cantidad = 26 + Math.floor(Math.random() * 14);
+        for (let i = 0; i < cantidad; i++) {
+          const angulo = (Math.PI * 2 * i) / cantidad + Math.random() * 0.2;
+          const vel = 1.2 + Math.random() * 2.4;
+          particulas.push({
+            x, y,
+            vx: Math.cos(angulo) * vel,
+            vy: Math.sin(angulo) * vel,
+            alpha: 1,
+            color,
+            size: 1.5 + Math.random() * 1.8,
+            decay: 0.012 + Math.random() * 0.012
+          });
+        }
+      }
+
+      lanzarExplosion();
+      setInterval(() => {
+        if (Math.random() < 0.85) lanzarExplosion();
+      }, 2800);
+
+      function animar() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = particulas.length - 1; i >= 0; i--) {
+          const p = particulas[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.025; // gravedad suave
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            particulas.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animar);
+      }
+      animar();
+    }
+
+    function actualizarBannerDia() {
+      const ahora = new Date();
+      const diaReal = ahora.getDay();
+      const ajustado = new Date(ahora.getTime() - (6 * 60 + 35) * 60 * 1000);
+      const diaGuerra = ajustado.getDay();
+
+      const nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      const banner = document.getElementById("dayBanner");
+      const esDiaGuerra = (diaGuerra === 4 || diaGuerra === 5 || diaGuerra === 6 || diaGuerra === 0);
+      esDiaGuerraGlobal = esDiaGuerra;
+
+      if (esDiaGuerra) {
+        banner.className = "day-banner day-war";
+        if (diaReal === 1) {
+          banner.textContent = `⚔️ Hoy es ${nombres[diaReal]} — ¡Últimas horas de guerra! (termina a las 06:35 a.m.)`;
+        } else {
+          banner.textContent = `⚔️ Hoy es ${nombres[diaReal]} — ¡DÍA DE BATALLA ACTIVO! (Ataques: Jueves a Domingo)`;
+        }
+      } else {
+        banner.className = "day-banner day-train";
+        if (diaReal === 4) {
+          banner.textContent = `🛡️ Hoy es ${nombres[diaReal]} — Días de entrenamiento (la guerra inicia a las 06:35 a.m.)`;
+        } else {
+          banner.textContent = `🛡️ Hoy es ${nombres[diaReal]} — Días de entrenamiento (Ataques oficiales: Jueves a Domingo)`;
+        }
+      }
+      return esDiaGuerra;
+    }
+
+    function obtenerEstadoJugador(j, esDiaGuerra) {
+      const ataquesHoy = j.decksUsedToday ?? 0;
+      if (j.fame >= MINIMO_PUNTOS) return { key: 'cumplio', rank: 4, html: `<span class="badge ok">✅ Cumplió</span>` };
+      if (!esDiaGuerra) return { key: 'entrenamiento', rank: 3, html: `<span class="badge info">🛡️ Entrenamiento</span>` };
+      if (ataquesHoy < 4) return { key: 'pendiente', rank: 2, html: `<span class="badge warn">⏳ Pendiente (${4 - ataquesHoy})</span>` };
+      return { key: 'no_llego', rank: 1, html: `<span class="badge bad">❌ No llegó</span>` };
+    }
+
+    function cambiarVista(vista) {
+      cerrarMenuExcel();
+      document.getElementById("vistaActual").classList.toggle("hidden", vista !== 'actual');
+      document.getElementById("vistaControl").classList.toggle("hidden", vista !== 'control');
+      document.getElementById("vistaHistorial").classList.toggle("hidden", vista !== 'historial');
+      document.getElementById("tabActual").classList.toggle("active", vista === 'actual');
+      document.getElementById("tabControl").classList.toggle("active", vista === 'control');
+      document.getElementById("tabHistorial").classList.toggle("active", vista === 'historial');
+    }
+
+    function badgeClan(estaEnClan) {
+      return estaEnClan
+        ? `<span class="badge ok">✅ En clan</span>`
+        : `<span class="badge out">🚪 Salió</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderNombre(nombre, esTop1, estaEnClan, tagUp = "", claseTexto = "") {
+      const seguro = escapeHtml(limpiarNombre(nombre));
+      let nameHtml = `<strong class="${claseTexto}">${seguro}</strong>`;
+      if (esTop1 && estaEnClan) {
+        nameHtml = `<span class="crown-name"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+      } else if (esTop1 && !estaEnClan) {
+        nameHtml = `<span class="crown-name name-left"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+      }
+      const roleHtml = tagUp ? renderRangoHtml(tagUp) : "";
+      return `<div class="player-cell">${nameHtml}${roleHtml}</div>`;
+    }
+
+    function clasificarJugador3Sem(j) {
+      const jugadas = j.resultados.filter(pts => pts !== null).length;
+      if (jugadas < 3) return "sindatos";
+      if (j.faltas >= 3) return "rojo";
+      if (j.faltas >= 1) return "amarillo";
+      return "verde";
+    }
+
+    // ---- MENÚS TIPO EXCEL ----
+    function cerrarMenuExcel() {
+      document.getElementById("excelMenu").classList.add("hidden");
+      menuColAbierta = null;
+    }
+
+    document.addEventListener("click", () => cerrarMenuExcel());
+
+    function abrirMenuExcel(event, col) {
+      event.stopPropagation();
+      const menu = document.getElementById("excelMenu");
+
+      if (menuColAbierta === col && !menu.classList.contains("hidden")) {
+        cerrarMenuExcel();
+        return;
+      }
+      menuColAbierta = col;
+
+      let html = "";
+      if (col === 'name') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Jugador</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'name' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('name','asc')">🔤 Ordenar A → Z</button>
+          <button class="excel-sort-btn ${sortColActual === 'name' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('name','desc')">🔤 Ordenar Z → A</button>
+        `;
+      } else if (col === 'clan') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Filtrar: En Clan</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <div class="excel-check-list">
+            <label class="excel-check-item">
+              <input type="checkbox" ${filtroClan.has('en_clan') ? 'checked' : ''} onchange="toggleCheckClan('en_clan', this.checked)" />
+              <span>✅ En clan</span>
+            </label>
+            <label class="excel-check-item">
+              <input type="checkbox" ${filtroClan.has('salio') ? 'checked' : ''} onchange="toggleCheckClan('salio', this.checked)" />
+              <span>🚪 Salió</span>
+            </label>
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setClanTodos()">Todos</button>
+            <button onclick="cerrarMenuExcel()">Listo</button>
+          </div>
+        `;
+      } else if (col === 'atk') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Ataques Hoy</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'atk' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('atk','asc')">↑ Menor a mayor (0 → 4)</button>
+          <button class="excel-sort-btn ${sortColActual === 'atk' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('atk','desc')">↓ Mayor a menor (4 → 0)</button>
+          <div class="excel-divider"></div>
+          <div class="excel-check-list">
+            ${[0, 1, 2, 3, 4].map(n => `
+              <label class="excel-check-item">
+                <input type="checkbox" ${filtroAtaques.has(n) ? 'checked' : ''} onchange="toggleCheckAtaque(${n}, this.checked)" />
+                <span>${n} / 4 ataques</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setAtaquesTodos()">Todos</button>
+            <button class="secondary" onclick="setAtaquesSinCompletar()">Sin 4/4</button>
+          </div>
+        `;
+      } else if (col === 'pts') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Puntos</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'pts' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('pts','desc')">↓ Mayor a menor</button>
+          <button class="excel-sort-btn ${sortColActual === 'pts' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('pts','asc')">↑ Menor a mayor</button>
+        `;
+      } else if (col === 'estado') {
+        const opciones = [
+          { key: 'cumplio', label: '✅ Cumplió' },
+          { key: 'pendiente', label: '⏳ Pendiente' },
+          { key: 'no_llego', label: '❌ No llegó' },
+          { key: 'entrenamiento', label: '🛡️ Entrenamiento' }
+        ];
+        html = `
+          <div class="excel-menu-title">
+            <span>Estado</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'estado' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('estado','desc')">↓ Cumplió primero</button>
+          <button class="excel-sort-btn ${sortColActual === 'estado' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('estado','asc')">↑ No llegó primero</button>
+          <div class="excel-divider"></div>
+          <div class="excel-check-list">
+            ${opciones.map(o => `
+              <label class="excel-check-item">
+                <input type="checkbox" ${filtroEstados.has(o.key) ? 'checked' : ''} onchange="toggleCheckEstado('${o.key}', this.checked)" />
+                <span>${o.label}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setEstadosTodos()">Todos</button>
+            <button onclick="cerrarMenuExcel()">Listo</button>
+          </div>
+        `;
+      }
+
+      menu.innerHTML = html;
+      menu.classList.remove("hidden");
+
+      const thRect = event.currentTarget.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      let left = thRect.left;
+      if (left + menuRect.width > window.innerWidth - 10) {
+        left = window.innerWidth - menuRect.width - 10;
+      }
+      if (left < 10) left = 10;
+      let top = thRect.bottom + 4;
+      if (top + menuRect.height > window.innerHeight - 10) {
+        top = Math.max(10, window.innerHeight - menuRect.height - 10);
+      }
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+
+    function aplicarOrdenExcel(col, dir) {
+      sortColActual = col;
+      sortDirActual = dir;
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckClan(val, checked) {
+      if (checked) filtroClan.add(val);
+      else filtroClan.delete(val);
+      renderTablaActual();
+    }
+    function setClanTodos() {
+      filtroClan = new Set(['en_clan', 'salio']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckAtaque(n, checked) {
+      if (checked) filtroAtaques.add(n);
+      else filtroAtaques.delete(n);
+      renderTablaActual();
+    }
+    function setAtaquesTodos() {
+      filtroAtaques = new Set([0, 1, 2, 3, 4]);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+    function setAtaquesSinCompletar() {
+      filtroAtaques = new Set([0, 1, 2, 3]);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckEstado(key, checked) {
+      if (checked) filtroEstados.add(key);
+      else filtroEstados.delete(key);
+      renderTablaActual();
+    }
+    function setEstadosTodos() {
+      filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function limpiarFiltrosActual() {
+      sortColActual = 'pts';
+      sortDirActual = 'desc';
+      filtroClan = new Set(['en_clan']);
+      filtroAtaques = new Set([0, 1, 2, 3, 4]);
+      filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function actualizarIndicadoresEncabezados() {
+      const thName = document.getElementById("thName");
+      const thClan = document.getElementById("thClan");
+      const thAtk = document.getElementById("thAtk");
+      const thPts = document.getElementById("thPts");
+      const thEstado = document.getElementById("thEstado");
+
+      [thName, thClan, thAtk, thPts, thEstado].forEach(th => {
+        th.classList.remove("has-filter", "has-sort");
+        th.querySelector(".excel-icon").textContent = "▾";
+      });
+
+      if (filtroClan.size < 2) thClan.classList.add("has-filter");
+      if (filtroAtaques.size < 5) thAtk.classList.add("has-filter");
+      if (filtroEstados.size < 4) thEstado.classList.add("has-filter");
+
+      const map = { name: thName, atk: thAtk, pts: thPts, estado: thEstado };
+      const target = map[sortColActual];
+      if (target) {
+        target.classList.add("has-sort");
+        target.querySelector(".excel-icon").textContent = sortDirActual === 'desc' ? "▼" : "▲";
+      }
+    }
+
+    async function cargarTodo() {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.style.display = "none";
+      actualizarBannerDia();
+      document.getElementById("statusText").textContent = "Consultando API de Clash Royale...";
+
+      const tagLimpio = encodeURIComponent(CLAN_TAG.toUpperCase());
+      const headers = { "Authorization": `Bearer ${API_TOKEN}` };
+
+      try {
+        const [resActual, resLog, resMembers] = await Promise.all([
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/currentriverrace`, { headers }),
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/riverracelog`, { headers }),
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/members`, { headers })
+        ]);
+
+        if (!resActual.ok) {
+          throw new Error(`Error ${resActual.status} al cargar la guerra actual. Revisa tu Token e IP.`);
+        }
+
+        miembrosActualesSet = new Set();
+        rolesMiembrosMap = {};
+        if (resMembers.ok) {
+          const dataMembers = await resMembers.json();
+          (dataMembers.items || []).forEach(m => {
+            if (m.tag) {
+              const t = m.tag.toUpperCase();
+              miembrosActualesSet.add(t);
+              rolesMiembrosMap[t] = m.role || "member";
+            }
+          });
+        }
+
+        const dataActual = await resActual.json();
+        const clan = dataActual.clan;
+        nombreClanGlobal = clan.name;
+
+        const ahora = new Date();
+        const fechaHora = `${ahora.toLocaleDateString()} ${ahora.toLocaleTimeString()}`;
+
+        document.getElementById("clanName").textContent = `🎆 ${clan.name} 🥂`;
+        document.getElementById("totalFame").textContent = clan.fame.toLocaleString();
+        document.getElementById("statusText").textContent =
+          `Actualizado: ${fechaHora} · ${miembrosActualesSet.size} miembros activos`;
+
+        jugadoresGlobal = (clan.participants || []).map(p => ({
+          ...p,
+          name: limpiarNombre(p.name)
+        }));
+
+        guerrasHistorialMap = {};
+        totalGuerrasLog = 0;
+        if (resLog.ok) {
+          const dataLog = await resLog.json();
+          guerrasLogRaw = (dataLog.items || []).map(g => ({
+            ...g,
+            standings: (g.standings || []).map(s => ({
+              ...s,
+              clan: s.clan ? {
+                ...s.clan,
+                participants: (s.clan.participants || []).map(p => ({
+                  ...p,
+                  name: limpiarNombre(p.name)
+                }))
+              } : s.clan
+            }))
+          }));
+
+          const tagObjetivo = CLAN_TAG.toUpperCase();
+          guerrasLogRaw.forEach(guerra => {
+            const standing = (guerra.standings || []).find(
+              s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+            );
+            if (!standing || !standing.clan.participants) return;
+            totalGuerrasLog++;
+            standing.clan.participants.forEach(p => {
+              const t = (p.tag || "").toUpperCase();
+              if (t) guerrasHistorialMap[t] = (guerrasHistorialMap[t] || 0) + 1;
+            });
+          });
+        }
+
+        renderTablaActual();
+        if (guerrasLogRaw.length > 0) {
+          procesarControl3Guerras();
+          renderHistorial();
+        }
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+        document.getElementById("statusText").textContent = "No se pudo conectar.";
+      }
+    }
+
+    function renderTablaActual() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      const esDiaGuerra = actualizarBannerDia();
+      actualizarIndicadoresEncabezados();
+
+      const miembrosActivos = jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()));
+      let top1Tag = null;
+      let maxFame = 0;
+      miembrosActivos.forEach(j => {
+        if (j.fame > maxFame) {
+          maxFame = j.fame;
+          top1Tag = (j.tag || "").toUpperCase();
+        }
+      });
+      top1ActualTag = top1Tag;
+
+      // Cumplieron / Pendientes basado en ATAQUES HOY (4/4)
+      const cumplieron = miembrosActivos.filter(j => (j.decksUsedToday ?? 0) >= 4).length;
+      const pendientes = miembrosActivos.length - cumplieron;
+      document.getElementById("countOk").textContent = cumplieron;
+      document.getElementById("countPending").textContent = pendientes;
+
+      let lista = jugadoresGlobal.filter(j => {
+        const tagUp = (j.tag || "").toUpperCase();
+        const enClanKey = miembrosActualesSet.has(tagUp) ? 'en_clan' : 'salio';
+        if (!filtroClan.has(enClanKey)) return false;
+
+        const atk = j.decksUsedToday ?? 0;
+        if (!filtroAtaques.has(atk)) return false;
+
+        const est = obtenerEstadoJugador(j, esDiaGuerra);
+        if (!filtroEstados.has(est.key)) return false;
+
+        return true;
+      });
+
+      const dir = sortDirActual === 'desc' ? -1 : 1;
+      lista.sort((a, b) => {
+        if (sortColActual === 'name') return limpiarNombre(a.name).localeCompare(limpiarNombre(b.name)) * dir;
+        if (sortColActual === 'atk') {
+          const atkA = a.decksUsedToday ?? 0;
+          const atkB = b.decksUsedToday ?? 0;
+          if (atkA !== atkB) return (atkA - atkB) * dir;
+          return b.fame - a.fame;
+        }
+        if (sortColActual === 'estado') {
+          const ra = obtenerEstadoJugador(a, esDiaGuerra).rank;
+          const rb = obtenerEstadoJugador(b, esDiaGuerra).rank;
+          if (ra !== rb) return (ra - rb) * dir;
+          return b.fame - a.fame;
+        }
+        return (a.fame - b.fame) * dir;
+      });
+
+      listaActualRenderizada = lista.slice();
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay jugadores con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      lista.forEach((j, idx) => {
+        const tagUp = (j.tag || "").toUpperCase();
+        const estaEnClan = miembrosActualesSet.has(tagUp);
+        const esTop1 = (top1Tag !== null && tagUp === top1Tag);
+        const ataquesHoy = j.decksUsedToday ?? 0;
+        const est = obtenerEstadoJugador(j, esDiaGuerra);
+
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (!estaEnClan ? " left-clan" : "") + (esTop1 ? " top1-row" : "");
+        tr.onclick = () => abrirFichaJugador(tagUp, j.name);
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td class="${!estaEnClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, estaEnClan, tagUp)}</td>
+          <td>${badgeClan(estaEnClan)}</td>
+          <td>${ataquesHoy} / 4</td>
+          <td>${j.fame.toLocaleString()}</td>
+          <td>${est.html}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function procesarControl3Guerras() {
+      const ultimas3 = guerrasLogRaw.slice(0, 3);
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      const soloMiembros = document.getElementById("onlyMembersControl").checked;
+      const mapa = {};
+
+      ultimas3.forEach((guerra, gIdx) => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+
+        standing.clan.participants.forEach(p => {
+          const tagUp = (p.tag || "").toUpperCase();
+          if (soloMiembros && !miembrosActualesSet.has(tagUp)) return;
+
+          if (!mapa[tagUp]) {
+            mapa[tagUp] = {
+              tag: tagUp,
+              name: limpiarNombre(p.name),
+              enClan: miembrosActualesSet.has(tagUp),
+              faltas: 0,
+              resultados: [null, null, null]
+            };
+          }
+          mapa[tagUp].resultados[gIdx] = p.fame;
+          if (p.fame < MINIMO_PUNTOS) {
+            mapa[tagUp].faltas += 1;
+          }
+        });
+      });
+
+      const orden = { rojo: 0, amarillo: 1, sindatos: 2, verde: 3 };
+      controlGlobal = Object.values(mapa).sort((a, b) => {
+        const ca = orden[clasificarJugador3Sem(a)];
+        const cb = orden[clasificarJugador3Sem(b)];
+        if (ca !== cb) return ca - cb;
+        return b.faltas - a.faltas || a.name.localeCompare(b.name);
+      });
+
+      document.getElementById("ctrlRed").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "rojo").length;
+      document.getElementById("ctrlYellow").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "amarillo").length;
+      document.getElementById("ctrlGreen").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "verde").length;
+      document.getElementById("ctrlNoData").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "sindatos").length;
+
+      renderControl3Guerras();
+    }
+
+    function toggleFiltroControl(tipo) {
+      if (tipo === 'todos') {
+        filtrosControl.clear();
+      } else {
+        if (filtrosControl.has(tipo)) filtrosControl.delete(tipo);
+        else filtrosControl.add(tipo);
+      }
+
+      document.getElementById("btnCtrlTodos").className = "secondary" + (filtrosControl.size === 0 ? " active-blue" : "");
+      document.getElementById("btnCtrlRojo").className = "secondary" + (filtrosControl.has('rojo') ? " active-red" : "");
+      document.getElementById("btnCtrlAmarillo").className = "secondary" + (filtrosControl.has('amarillo') ? " active-yellow" : "");
+      document.getElementById("btnCtrlVerde").className = "secondary" + (filtrosControl.has('verde') ? " active-green" : "");
+      document.getElementById("btnCtrlSinDatos").className = "secondary" + (filtrosControl.has('sindatos') ? " active-gray" : "");
+
+      const btnCopy = document.getElementById("btnCopyControl");
+      if (filtrosControl.size === 0) {
+        btnCopy.textContent = "📋 Copiar rojo (3/3)";
+      } else {
+        const nombres = [];
+        if (filtrosControl.has('rojo')) nombres.push("rojo");
+        if (filtrosControl.has('amarillo')) nombres.push("amarillo");
+        if (filtrosControl.has('verde')) nombres.push("verde");
+        if (filtrosControl.has('sindatos')) nombres.push("sin datos");
+        btnCopy.textContent = "📋 Copiar " + nombres.join("/");
+      }
+
+      renderControl3Guerras();
+    }
+
+    function renderControl3Guerras() {
+      const tbody = document.getElementById("ctrlTableBody");
+      tbody.innerHTML = "";
+
+      const lista = controlGlobal.filter(j => {
+        if (filtrosControl.size === 0) return true;
+        return filtrosControl.has(clasificarJugador3Sem(j));
+      });
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay jugadores en este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(j => {
+        const cat = clasificarJugador3Sem(j);
+        const jugadas = j.resultados.filter(pts => pts !== null).length;
+
+        let claseTexto = "text-ok";
+        let badge = `<span class="badge ok">✅ Cumple</span>`;
+        if (cat === "rojo") {
+          claseTexto = "text-bad";
+          badge = `<span class="badge bad">🚨 3 seguidas</span>`;
+        } else if (cat === "amarillo") {
+          claseTexto = "text-warn";
+          badge = `<span class="badge warn">⚠️ ${j.faltas} falta(s)</span>`;
+        } else if (cat === "sindatos") {
+          claseTexto = "text-muted";
+          badge = `<span class="badge out">❔ Sin datos (${jugadas}/3)</span>`;
+        }
+
+        const detalles = j.resultados.map((pts, i) => {
+          if (pts === null) return `<span class="dot" style="background:#334155;color:#94a3b8;">S${i+1}: -</span>`;
+          const ok = pts >= MINIMO_PUNTOS;
+          return `<span class="dot ${ok ? 'ok' : 'bad'}">S${i+1}: ${pts}</span>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
+        tr.onclick = () => abrirFichaJugador(j.tag, j.name);
+        tr.innerHTML = `
+          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, false, j.enClan, j.tag, claseTexto)}</td>
+          <td>${badgeClan(j.enClan)}</td>
+          <td><strong>${j.faltas} / ${jugadas}</strong></td>
+          <td>${detalles}</td>
+          <td>${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistorial() {
+      const limit = parseInt(document.getElementById("limitWars").value, 10) || 3;
+      const soloMiembros = document.getElementById("onlyMembersHist").checked;
+      const guerrasSeleccionadas = guerrasLogRaw.slice(0, limit);
+      const mapa = {};
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      guerrasAnalizadasCount = 0;
+
+      guerrasSeleccionadas.forEach(guerra => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+        guerrasAnalizadasCount++;
+
+        standing.clan.participants.forEach(p => {
+          const tagUp = (p.tag || "").toUpperCase();
+          if (soloMiembros && !miembrosActualesSet.has(tagUp)) return;
+
+          if (!mapa[tagUp]) {
+            mapa[tagUp] = {
+              tag: tagUp,
+              name: limpiarNombre(p.name),
+              enClan: miembrosActualesSet.has(tagUp),
+              guerras: 0,
+              totalFame: 0,
+              vecesCumplio: 0
+            };
+          }
+          mapa[tagUp].guerras += 1;
+          mapa[tagUp].totalFame += p.fame;
+          if (p.fame >= MINIMO_PUNTOS) mapa[tagUp].vecesCumplio += 1;
+        });
+      });
+
+      historialGlobal = Object.values(mapa).sort((a, b) => b.totalFame - a.totalFame);
+
+      document.getElementById("histWars").textContent = guerrasAnalizadasCount;
+      document.getElementById("histPlayers").textContent = historialGlobal.length;
+      document.getElementById("histTop").textContent = historialGlobal[0]
+        ? `👑 ${limpiarNombre(historialGlobal[0].name)} (${historialGlobal[0].totalFame.toLocaleString()})`
+        : "-";
+
+      const tbody = document.getElementById("histTableBody");
+      tbody.innerHTML = "";
+
+      if (historialGlobal.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Sin datos de guerras anteriores.</td></tr>`;
+        return;
+      }
+
+      historialGlobal.forEach((j, idx) => {
+        const esTop1 = (idx === 0 && j.totalFame > 0);
+        const promedio = Math.round(j.totalFame / j.guerras);
+        const pct = Math.round((j.vecesCumplio / j.guerras) * 100);
+        const clase = pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
+
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (!j.enClan ? " left-clan" : "") + (esTop1 ? " top1-row" : "");
+        tr.onclick = () => abrirFichaJugador(j.tag, j.name);
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, j.enClan, j.tag)}</td>
+          <td>${badgeClan(j.enClan)}</td>
+          <td>${j.guerras}</td>
+          <td><strong>${j.totalFame.toLocaleString()}</strong></td>
+          <td>${promedio.toLocaleString()}</td>
+          <td><span class="badge ${clase}">${j.vecesCumplio}/${j.guerras} (${pct}%)</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirFichaJugador(tagUp, fallbackName) {
+      const estaEnClan = miembrosActualesSet.has(tagUp);
+      const ctrl = controlGlobal.find(j => j.tag === tagUp);
+      const resultados = [null, null, null];
+      let faltas = 0;
+      let jugadas = 0;
+      let suma = 0;
+      let cumplidas = 0;
+
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      guerrasLogRaw.slice(0, 3).forEach((guerra, gIdx) => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+        const p = standing.clan.participants.find(x => (x.tag || "").toUpperCase() === tagUp);
+        if (p) {
+          resultados[gIdx] = p.fame;
+          jugadas++;
+          suma += p.fame;
+          if (p.fame >= MINIMO_PUNTOS) cumplidas++;
+          else faltas++;
+        }
+      });
+
+      const nombre = limpiarNombre((ctrl && ctrl.name) || fallbackName || tagUp);
+      document.getElementById("mName").textContent = nombre;
+      const roleInfo = obtenerInfoRango(tagUp);
+      const guerrasTxt = obtenerTextoGuerras(tagUp);
+      const mRole = document.getElementById("mRole");
+      if (roleInfo && guerrasTxt) {
+        mRole.innerHTML = `${roleInfo.label} <span class="player-wars">· ${guerrasTxt}</span>`;
+        mRole.className = "player-role " + roleInfo.cls;
+      } else if (roleInfo) {
+        mRole.textContent = roleInfo.label;
+        mRole.className = "player-role " + roleInfo.cls;
+      } else {
+        mRole.textContent = guerrasTxt;
+        mRole.className = "player-role player-wars";
+      }
+      document.getElementById("mClanStatus").innerHTML = badgeClan(estaEnClan);
+
+      let badgeHtml = `<span class="badge out">❔ Sin datos</span>`;
+      if (jugadas === 3) {
+        if (faltas >= 3) badgeHtml = `<span class="badge bad">🚨 Rojo</span>`;
+        else if (faltas >= 1) badgeHtml = `<span class="badge warn">⚠️ Amarillo</span>`;
+        else badgeHtml = `<span class="badge ok">✅ Verde</span>`;
+      }
+      document.getElementById("mStateBadge").innerHTML = badgeHtml;
+      document.getElementById("mFaltas").textContent = jugadas > 0 ? `${faltas} / ${jugadas}` : "-";
+      document.getElementById("mPromedio").textContent = jugadas > 0 ? Math.round(suma / jugadas).toLocaleString() : "-";
+      document.getElementById("mPct").textContent = jugadas > 0 ? `${Math.round((cumplidas / jugadas) * 100)}%` : "-";
+
+      const labels = ["Semana 1 (Más reciente)", "Semana 2", "Semana 3 (Más vieja)"];
+      document.getElementById("mWarsList").innerHTML = resultados.map((pts, i) => {
+        if (pts === null) {
+          return `<div class="modal-war-row"><span>${labels[i]}</span><span style="color:#94a3b8;">Sin registro</span></div>`;
+        }
+        const ok = pts >= MINIMO_PUNTOS;
+        return `<div class="modal-war-row"><span>${labels[i]}</span><span class="${ok ? 'text-ok' : 'text-bad'}">${pts.toLocaleString()} pts</span></div>`;
+      }).join("");
+
+      document.getElementById("playerModal").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+      document.getElementById("playerModal").classList.add("hidden");
+    }
+
+    function copiarWhatsApp() {
+      if (listaActualRenderizada.length === 0) {
+        alert("No hay jugadores en la lista actual para copiar.");
+        return;
+      }
+
+      let subtitulo = "Lista de guerra:";
+      const soloSinCompletar = filtroAtaques.size > 0 && !filtroAtaques.has(4);
+      if (soloSinCompletar) {
+        subtitulo = "Faltan completar ataques hoy:";
+      }
+
+      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\n${subtitulo}\n\n`;
+      listaActualRenderizada.forEach((j, idx) => {
+        const tagUp = (j.tag || "").toUpperCase();
+        const estaEnClan = miembrosActualesSet.has(tagUp);
+        const estadoClan = estaEnClan ? "" : " (Salió)";
+        const corona = (top1ActualTag !== null && tagUp === top1ActualTag) ? "👑 " : "";
+        const ataquesHoy = j.decksUsedToday ?? 0;
+        const ptsTxt = j.fame > 0 ? ` · ${j.fame.toLocaleString()} pts` : "";
+        texto += `${idx + 1}. ${corona}${limpiarNombre(j.name)}${estadoClan} (${ataquesHoy}/4${ptsTxt})\n`;
+      });
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Lista copiada con formato limpio para WhatsApp.");
+      }).catch(() => {
+        alert("No se pudo copiar automáticamente.");
+      });
+    }
+
+    function copiarControlWhatsApp() {
+      let lista = [];
+      let titulo = "";
+
+      if (filtrosControl.size === 0) {
+        lista = controlGlobal.filter(j => clasificarJugador3Sem(j) === "rojo");
+        titulo = `🚨 *Candidatos a expulsión (3/3 faltas < ${MINIMO_PUNTOS} pts) - ${nombreClanGlobal}*`;
+      } else {
+        lista = controlGlobal.filter(j => filtrosControl.has(clasificarJugador3Sem(j)));
+        const partes = [];
+        if (filtrosControl.has('rojo')) partes.push("Rojo");
+        if (filtrosControl.has('amarillo')) partes.push("Amarillo");
+        if (filtrosControl.has('verde')) partes.push("Verde");
+        if (filtrosControl.has('sindatos')) partes.push("Sin datos");
+        titulo = `🚨 *${partes.join(" / ")} - ${nombreClanGlobal}*`;
+      }
+
+      if (lista.length === 0) {
+        alert("No hay jugadores en esta categoría para copiar.");
+        return;
+      }
+
+      let texto = `${titulo}\n\n`;
+      lista.forEach(j => {
+        const cat = clasificarJugador3Sem(j);
+        const jugadas = j.resultados.filter(pts => pts !== null).length;
+        const icono = cat === "rojo" ? "🔴" : cat === "amarillo" ? "🟡" : cat === "verde" ? "🟢" : "❔";
+        const estadoClan = j.enClan ? "" : " (Salió)";
+        texto += `${icono} ${limpiarNombre(j.name)}${estadoClan} — ${j.faltas}/${jugadas} faltas\n`;
+      });
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Lista copiada para WhatsApp.");
+      }).catch(() => alert("No se pudo copiar automáticamente."));
+    }
+
+    function copiarResumenHistorial() {
+      if (historialGlobal.length === 0) {
+        alert("No hay datos de historial para copiar.");
+        return;
+      }
+      let texto = `🏆 *Rendimiento - ${nombreClanGlobal}* (Últimas ${guerrasAnalizadasCount} guerras)\n\n`;
+      historialGlobal.forEach((j, idx) => {
+        const estadoClan = j.enClan ? "" : " (Salió)";
+        const corona = idx === 0 ? "👑 " : "";
+        texto += `${idx + 1}. ${corona}${limpiarNombre(j.name)}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
+      });
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Lista completa de rendimiento copiada para WhatsApp.");
+      }).catch(() => alert("No se pudo copiar automáticamente."));
+    }
+
+    iniciarFuegosArtificiales();
+    cargarTodo();
+  </script>
+</body>
+</html>
